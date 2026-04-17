@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B.TECH COMPUTER ENG | PYQ Archive</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;900&display=swap');
+
+        :root {
+            --bg: #000000;
+            --fg: #FFFFFF;
+            --border: rgba(255, 255, 255, 0.2); 
+            --accent: #FFFFFF;
+            --font-main: 'Manrope', sans-serif;
+            --transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            cursor: none !important;
+        }
+
+        html { 
+            background-color: var(--bg);
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-main); 
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased; 
+            user-select: none;
+            /* Body height will be dynamically set by JS for the virtual scroll */
+        }
+
+        #cursor {
+            position: fixed;
+            top: 0; left: 0; width: 20px; height: 20px;
+            background: var(--fg); border-radius: 50%; pointer-events: none;
+            z-index: 10001;
+            will-change: transform;
+            transition: width 0.2s, height 0.2s, background 0.2s, border 0.2s;
+        }
+
+        body.hovering #cursor {
+            width: 50px;
+            height: 50px; background: transparent;
+            border: 1px solid var(--fg); backdrop-filter: invert(1);
+        }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5rem 2.5rem; border-bottom: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); z-index: 1000;
+            font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px;
+        }
+
+        .nav-links { display: flex; gap: 3rem; }
+        .nav-right { color: #888; font-weight: 500; }
+        .u-line { position: relative; overflow: hidden; padding-bottom: 4px; }
+        .u-line::after {
+            content: '';
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 1px;
+            background: var(--fg); transform: translateX(-101%); transition: transform var(--transition);
+        }
+        .hover-trigger:hover .u-line::after { transform: translateX(0); }
+
+
+        .page-view {
+            position: fixed;
+            top: 0; left: 0; width: 100vw;
+            min-height: 100vh;
+            background-color: var(--bg);
+            will-change: transform, filter, opacity;
+            box-shadow: 0px -20px 50px rgba(0,0,0,0.9);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        #view-home { z-index: 1; }
+        #view-semesters { z-index: 2; }
+        #view-directory { z-index: 3; }
+
+        .hero {
+            height: 100vh;
+            width: 100%; position: relative;
+            display: flex; justify-content: center; align-items: center;
+            border-bottom: 1px solid var(--border); overflow: hidden;
+        }
+
+        #sand-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        .hero-sub {
+            position: absolute;
+            bottom: 2.5rem; left: 2.5rem;
+            font-size: 1.1rem; font-weight: 500; z-index: 5; line-height: 1.6; color: #aaa;
+        }
+
+        .drag-zone { 
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%; z-index: 10;
+            pointer-events: none;
+        }
+
+        .drag-pill {
+            position: absolute;
+            background: var(--bg); border: 1px solid var(--border);
+            padding: 0.9rem 2.2rem; border-radius: 50px; font-weight: 700; font-size: 1rem;
+            text-transform: uppercase; pointer-events: all;
+            user-select: none;
+            box-shadow: 4px 4px 0px var(--border); color: var(--fg);
+            transition: box-shadow 0.2s, transform 0.2s, background 0.3s;
+        }
+
+        .drag-pill:active { box-shadow: 0px 0px 0px transparent; transform: translate(4px, 4px) scale(0.98); }
+        .drag-pill:hover { background: #1a1a1a; }
+        .drag-pill.accent { 
+            background: var(--fg); color: var(--bg); border-color: var(--fg);
+            box-shadow: 4px 4px 0px rgba(255,255,255,0.2); 
+        }
+        .drag-pill.accent:hover { background: #e0e0e0; }
+
+        .marquee {
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 0; overflow: hidden;
+            white-space: nowrap; background: var(--fg); color: var(--bg);
+            font-size: 1.4rem; text-transform: uppercase; font-weight: 800;
+        }
+
+        .marquee span { display: inline-block; animation: marqueeScroll 25s linear infinite; }
+        
+        @keyframes marqueeScroll { 
+            0% { transform: translateX(0); } 
+            100% { transform: translateX(-50%); } 
+        }
+
+        .content-section { 
+            padding: 8rem 4vw;
+            max-width: 1400px; margin: 0 auto; min-height: 100vh;
+        }
+
+        .section-header { 
+            display: flex; justify-content: space-between;
+            align-items: flex-end; margin-bottom: 5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+        }
+
+        .section-header h2 { 
+            font-size: 4.5rem; font-weight: 900; text-transform: uppercase;
+            letter-spacing: -2px;
+        }
+
+        .section-header p { 
+            max-width: 350px; font-weight: 500; font-size: 1rem;
+            color: #888;
+        }
+        
+        .sem-grid { 
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; 
+        }
+
+        .sem-card { 
+            border: 1px solid var(--border);
+            background: #050505; padding: 3rem; display: flex; flex-direction: column; transition: all 0.3s;
+        }
+
+        .sem-card:hover { 
+            border-color: var(--fg); transform: translateY(-5px);
+            background: #111;
+        }
+
+        .sem-card h3 { 
+            font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; text-transform: uppercase;
+        }
+
+        .sem-card p { 
+            color: #888; font-size: 0.9rem; margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .sem-card ul { 
+            list-style: none; margin-bottom: 2rem;
+            flex-grow: 1;
+        }
+
+        .sem-card ul li { 
+            padding: 0.8rem 0; border-bottom: 1px dashed #333;
+            font-size: 0.9rem; color: #ccc;
+        }
+
+        .accordion { border-top: 1px solid var(--border); }
+        .sem-row { border-bottom: 1px solid var(--border); transition: background var(--transition); }
+        .sem-header { padding: 2.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .sem-header:hover { background: #111; }
+        .sem-row.active { background: #0a0a0a; }
+        .sem-row.active .sem-header { background: var(--fg); color: var(--bg); }
+        
+        .sem-title { 
+            font-size: 2.2rem;
+            font-weight: 800; text-transform: uppercase; 
+        }
+
+        .sem-id { 
+            font-weight: 700; color: #666; font-size: 0.9rem;
+            letter-spacing: 1px; margin-right: 1.5rem;
+        }
+
+        .sem-row.active .sem-id { color: #555; }
+        .sem-arrow { font-size: 2rem; font-weight: 300; transition: transform var(--transition); }
+        .sem-row.active .sem-arrow { transform: rotate(180deg); }
+        
+        .sem-content { 
+            display: grid;
+            grid-template-rows: 0fr; transition: grid-template-rows var(--transition); overflow: hidden; 
+        }
+
+        .sem-row.active .sem-content { grid-template-rows: 1fr; }
+        .subject-list { overflow: hidden; }
+        
+        .subject-item { 
+            display: flex; justify-content: space-between; align-items: center; padding: 2rem 3rem;
+            border-top: 1px dashed var(--border); 
+        }
+
+        .sub-left { 
+            display: flex; align-items: center; gap: 2rem;
+            font-weight: 700; text-transform: uppercase; font-size: 1.2rem; 
+        }
+
+        .sub-code { 
+            color: #666; font-size: 0.85rem;
+            font-weight: 500; letter-spacing: 1px;
+        }
+
+        .sub-actions { display: flex; gap: 1rem; }
+
+        .bw-btn {
+            background: transparent;
+            color: var(--fg); border: 1px solid var(--border);
+            padding: 1rem 2.5rem; font-family: var(--font-main); font-weight: 700;
+            text-transform: uppercase; font-size: 0.85rem; transition: all 0.3s;
+            position: relative; overflow: hidden; display: inline-block; text-align: center;
+        }
+
+        .bw-btn::after {
+            content: '';
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fg); transform: translateY(101%); transition: transform 0.4s; z-index: -1;
+        }
+
+        .bw-btn:hover { color: var(--bg); border-color: var(--fg); }
+        .bw-btn:hover::after { transform: translateY(0); }
+
+        .viewer-modal { 
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.98); display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease; z-index: 10000;
+        }
+
+        .viewer-modal.open { opacity: 1; pointer-events: all; }
+        
+        .close-viewer { 
+            position: absolute; top: 2rem; right: 3rem; background: none;
+            border: 1px solid var(--border); color: var(--fg); padding: 1rem 2rem; font-family: var(--font-main); font-weight: 700; z-index: 10002; transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .close-viewer:hover { background: var(--fg); color: var(--bg); }
+        
+        .book-container { 
+            width: 85vw;
+            max-width: 1100px; height: 85vh; perspective: 3000px; display: flex; z-index: 10001;
+        }
+
+        .page { 
+            width: 50%; height: 100%; position: absolute; right: 0; transform-style: preserve-3d;
+            transform-origin: left center; transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1); border: 1px solid #333;
+        }
+
+        .page-front, .page-back { 
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; padding: 3.5rem; background: #e0e0e0; color: #000; font-family: 'Helvetica', sans-serif; box-shadow: inset 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        .page-back { transform: rotateY(180deg); background: #d4d4d4; }
+        .page.flipped { transform: rotateY(-180deg); }
+        #p1 { z-index: 3; } #p2 { z-index: 2; } #p3 { z-index: 1; }
+        
+        .fake-pdf-header { 
+            font-size: 1.8rem;
+            font-weight: 800; border-bottom: 3px solid #000; padding-bottom: 1rem; margin-bottom: 2.5rem;
+            text-transform: uppercase;
+        }
+
+        .fake-pdf-meta { 
+            font-family: monospace; font-size: 1rem; color: #444; margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .fake-pdf-q { 
+            font-family: monospace; font-size: 1rem; color: #000; text-align: left;
+            line-height: 1.8; display: flex; flex-direction: column; gap: 1.5rem;
+        }
+
+        .answer-key-box { 
+            border: 2px dashed #888;
+            padding: 1.5rem; background: rgba(255,255,255,0.5); font-family: monospace; font-size: 0.9rem;
+        }
+
+        footer { 
+            border-top: 1px solid var(--border);
+            padding: 6rem 4vw; display: flex; justify-content: space-between; font-weight: 700; text-transform: uppercase; font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        
+        @media(max-width: 900px) {
+            .section-header { 
+                flex-direction: column;
+                align-items: flex-start; gap: 1rem; 
+            }
+            .sem-title { font-size: 1.6rem; }
+            .subject-item { 
+                flex-direction: column; align-items: flex-start; gap: 1.5rem;
+                padding: 2rem; 
+            }
+            .sub-actions { width: 100%; } 
+            .bw-btn { width: 100%; text-align: center;}
+            .viewer-modal.open .book-container { 
+                width: 100vw;
+                height: 90vh; 
+            }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <nav class="hover-trigger">
+        <div class="logo"><span class="u-line" onclick="smoothJumpTo('view-home')">B.TECH COMPUTER ENG</span></div>
+        <div class="nav-links">
+            <div class="u-line" onclick="smoothJumpTo('view-home')">HOME</div>
+            <div class="u-line" onclick="smoothJumpTo('view-semesters')">SEMESTERS</div>
+            <div class="u-line" onclick="smoothJumpTo('view-directory')">DIRECTORY</div>
+        </div>
+        <div class="nav-right">SYST:ONLINE</div>
+    </nav>
+
+    <div id="view-home" class="page-view">
+        <header class="hero">
+            <canvas id="sand-canvas"></canvas>
+            
+            <div class="hero-sub hover-trigger">
+                COMPUTER ENG_ ARCHIVE<br>
+                The new begins with the known.
+            </div>
+
+            <div class="drag-zone">
+                <div class="drag-pill hover-trigger accent" data-type="sem" data-target="sem-row-01" style="top: 18%; left: 12%;">SEM 01</div>
+                <div class="drag-pill hover-trigger accent" data-type="sem" data-target="sem-row-02" style="top: 38%; left: 82%;">SEM 02</div>
+                <div class="drag-pill hover-trigger accent" data-type="sem" data-target="sem-row-03" style="top: 68%; left: 18%;">SEM 03</div>
+                
+                <div class="drag-pill hover-trigger" data-type="paper" data-title="Database Systems" data-code="702AI0C027" style="top: 28%; left: 38%;">Database Systems</div>
+                <div class="drag-pill hover-trigger" data-type="paper" data-title="Linear Algebra" data-code="702BS0C065" style="top: 12%; left: 62%;">Linear Algebra</div>
+                <div class="drag-pill hover-trigger" data-type="paper" data-title="Algorithms" data-code="702CO0C071" style="top: 85%; left: 50%;">Algorithms</div>
+            </div>
+        </header>
+        
+        <div class="marquee hover-trigger">
+            <span>computer engineering • artificial intelligence • linear algebra • machine learning • database management systems • operating systems • computer networks • evolutionary computing • predictive analysis • cryptography • data science • computer architecture • cloud computing • </span>
+        </div>
+    </div>
+
+    <div id="view-semesters" class="page-view">
+        <section class="content-section">
+            <div class="section-header hover-trigger">
+                <h2>Semesters</h2>
+                <p>High-level overview of the 6-Semester B.Tech Computer Engineering curriculum.</p>
+            </div>
+            <div class="sem-grid" id="semesters-grid">
+            </div>
+        </section>
+    </div>
+
+    <div id="view-directory" class="page-view">
+        <section class="content-section">
+            <div class="section-header hover-trigger">
+                <h2>Directory</h2>
+                <p>Complete Database Archive. Drill down to specific subjects to view or download papers.</p>
+            </div>
+            <div class="accordion hover-trigger" id="master-accordion">
+            </div>
+        </section>
+        
+        <footer class="hover-trigger">
+            <div class="logo">B.TECH COMPUTER ENGINEERING</div>
+            <div class="footer-right"><div>©2026 CS PYQ_ All rights reserved</div></div>
+        </footer>
+    </div>
+
+    <div class="viewer-modal" id="viewer-modal">
+        <button class="close-viewer hover-trigger" id="close-viewer">[ X ] CLOSE</button>
+        <div class="book-container">
+            <div class="page" id="p1" onclick="flipPage(this)">
+                <div class="page-front" id="fake-pdf-p1"></div>
+                <div class="page-back"><div class="fake-pdf-q" id="fake-pdf-p2"></div></div>
+            </div>
+            <div class="page" id="p2" onclick="flipPage(this)">
+                <div class="page-front"><div class="fake-pdf-q" id="fake-pdf-p3"></div></div>
+                <div class="page-back"><div class="fake-pdf-q" id="fake-pdf-p4"></div></div>
+            </div>
+            <div class="page" id="p3" onclick="flipPage(this)">
+                <div class="page-front" id="fake-pdf-p5"></div>
+                <div class="page-back" style="background:#000; color:#FFF; font-weight:900; font-size:2rem; justify-content:center; text-align:center;">
+                    CONFIDENTIAL EXAM MATERIAL<br><br>
+                    <span style="font-size: 1rem; font-weight: 400;">B.Tech Computer Engineering</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ceData = [
+            { id: "01", name: "Semester 01", subjects: [ {code: "702BS0C001", title: "Calculus"}, {code: "702BS0C002", title: "Physics"}, {code: "702CO0C065", title: "Computational Thinking"}, {code: "702EX0C001", title: "Basic Electronics"} ]},
+            { id: "02", name: "Semester 02", subjects: [ {code: "702BS0C065", title: "Linear Algebra & Diff Eq"}, {code: "702BS0C084", title: "Elements of Biology"}, {code: "702CO0C075", title: "Object Oriented Programming"}, {code: "702EX0C001", title: "Basic Electronics II"} ]},
+            { id: "03", name: "Semester 03", subjects: [ {code: "702AI0C023", title: "Computer Networks"}, {code: "702EX0C028", title: "Digital Logic Design"}, {code: "702BS0C080", title: "Complex Variables"} ]},
+            { id: "04", name: "Semester 04", subjects: [ {code: "702CO0C071", title: "Design of Algorithms"}, {code: "702AI0C027", title: "Database Systems"}, {code: "702CO0C059", title: "Computer Architecture"}, {code: "702BS0C077", title: "Discrete Math"} ]},
+            { id: "05", name: "Semester 05", subjects: [ {code: "702CO0C032", title: "Artificial Intelligence"}, {code: "702CS0C004", title: "Compiler Design"}, {code: "702CO0C002", title: "Operating Systems"}, {code: "702IT0C015", title: "Embedded Systems"} ]},
+            { id: "06", name: "Semester 06", subjects: [ {code: "702AI0C032", title: "Artificial Intelligence II"}, {code: "702AI0E010", title: "Evolutionary Computing"}, {code: "702IT0E016", title: "Blockchain Technology"}, {code: "702CO0E007", title: "HCI"} ]}
+        ];
+
+        const gridContainer = document.getElementById('semesters-grid');
+        const accContainer = document.getElementById('master-accordion');
+
+        ceData.forEach(sem => {
+            const liHTML = sem.subjects.map(s => `<li>${s.title}</li>`).join('');
+            gridContainer.insertAdjacentHTML('beforeend', `
+                <div class="sem-card hover-trigger">
+                    <h3>SEM 0${sem.id}</h3>
+                    <p>Computer Engineering Core Curriculum.</p>
+                    <ul>${liHTML}</ul>
+                    <button class="bw-btn" onclick="smoothJumpTo('view-directory', 'sem-row-${sem.id}')">Explore Papers</button>
+                </div>
+            `);
+
+            const subsHTML = sem.subjects.map(sub => `
+                <div class="subject-item" onclick="event.stopPropagation()">
+                    <div class="sub-left">
+                        <span class="sub-name">_ ${sub.title}</span><span class="sub-code">[ ${sub.code} ]</span>
+                    </div>
+                    <div class="sub-actions">
+                        <button class="bw-btn hover-trigger" onclick="openViewer('${sub.title}','${sub.code}')">[ VIEW ]</button>
+                        <button class="bw-btn hover-trigger" onclick="downloadRealPaper('${sub.title}','${sub.code}')">[ DL PAPER ]</button>
+                    </div>
+                </div>
+            `).join('');
+
+            accContainer.insertAdjacentHTML('beforeend', `
+                <div class="sem-row hover-trigger" id="sem-row-${sem.id}" onclick="toggleAccordion(this)">
+                    <div class="sem-header"><span class="sem-title">SEMESTER_${sem.id}</span>
+                        <div class="sub-actions"><span class="sem-id">COMPUTER ENG.</span><span class="sem-arrow">▾</span></div>
+                    </div>
+                    <div class="sem-content"><div class="subject-list">${subsHTML}</div></div>
+                </div>
+            `);
+        });
+
+        // ---------------------------------------------------------
+        // CUSTOM VIRTUAL SCROLL & FLASHCARD LOGIC
+        // ---------------------------------------------------------
+        const sections = Array.from(document.querySelectorAll('.page-view'));
+        let heights = [];
+        let yOffsets = [];
+        let currentY = 0;
+        let targetY = 0;
+        
+        function calculateLayout() {
+            let totalHeight = 0;
+            sections.forEach((sec, i) => {
+                let h = Math.max(sec.scrollHeight, window.innerHeight);
+                heights[i] = h;
+                yOffsets[i] = totalHeight;
+                totalHeight += h;
+            });
+            document.body.style.height = `${totalHeight}px`;
+        }
+
+        window.addEventListener('resize', calculateLayout);
+        
+        // Track Accordion Resizes dynamically
+        const resizeObserver = new ResizeObserver(() => calculateLayout());
+        sections.forEach(sec => resizeObserver.observe(sec));
+
+        // Inertia Lerp Setup
+        const lerp = (start, end, factor) => start + (end - start) * factor;
+
+        window.addEventListener('scroll', () => {
+            targetY = window.scrollY;
+        });
+
+        function renderVirtualScroll() {
+            currentY = lerp(currentY, targetY, 0.08);
+            const velocity = targetY - currentY;
+            const velocityBlur = Math.min(Math.abs(velocity) * 0.04, 8); // Subtle motion blur effect
+
+            sections.forEach((sec, i) => {
+                const y = yOffsets[i];
+                const h = heights[i];
+                const maxScroll = Math.max(0, h - window.innerHeight);
+
+                let translateY = y - currentY;
+                let stuckAmount = 0;
+
+                // Stop scrolling section up when its bottom hits viewport bottom
+                if (translateY < -maxScroll) {
+                    stuckAmount = -maxScroll - translateY;
+                    translateY = -maxScroll;
+                }
+
+                let scale = 1;
+                let blur = 0;
+                let brightness = 1;
+
+                if (stuckAmount > 0) {
+                    // Flashcard effect: Section is trapped and being overlapped. Blur/scale it out.
+                    let progress = Math.min(stuckAmount / window.innerHeight, 1);
+                    scale = 1 - progress * 0.05; 
+                    blur = progress * 15;        
+                    brightness = 1 - progress * 0.5; 
+                    
+                    // Visually sink it downwards
+                    translateY -= progress * 30; 
+                } else if (translateY < window.innerHeight && translateY > -h) {
+                    // Active moving section gets motion blur
+                    blur = velocityBlur; 
+                }
+
+                sec.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
+                sec.style.filter = `blur(${blur}px) brightness(${brightness})`;
+            });
+
+            requestAnimationFrame(renderVirtualScroll);
+        }
+
+        // Initialize Virtual Scroll
+        calculateLayout();
+        renderVirtualScroll();
+
+        function smoothJumpTo(sectionId, targetSemId = null) {
+            const secIndex = sections.findIndex(s => s.id === sectionId);
+            if (secIndex === -1) return;
+
+            let targetScroll = yOffsets[secIndex];
+
+            if (targetSemId) {
+                const targetSem = document.getElementById(targetSemId);
+                if (targetSem) {
+                    document.querySelectorAll('.sem-row').forEach(r => r.classList.remove('active'));
+                    targetSem.classList.add('active');
+                    
+                    // Force immediate layout reflow for correct offset
+                    calculateLayout(); 
+                    
+                    // Target scroll coordinates inside the layer
+                    targetScroll = yOffsets[secIndex] + targetSem.offsetTop - 80;
+                }
+            }
+            // By updating window.scrollTo, targetY jumps, but currentY lerps to it! (Butter smooth)
+            window.scrollTo({ top: targetScroll, behavior: 'auto' });
+        }
+
+
+        // ---------------------------------------------------------
+        // UI INTERACTIONS & DRAG
+        // ---------------------------------------------------------
+        const cursor = document.getElementById('cursor');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; 
+            mouseY = e.clientY;
+        });
+
+        function renderCursor() {
+            cursor.style.transform = `translate3d(calc(${mouseX}px - 50%), calc(${mouseY}px - 50%), 0)`;
+            requestAnimationFrame(renderCursor);
+        }
+        requestAnimationFrame(renderCursor);
+
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest('.hover-trigger, .drag-pill, .bw-btn, .close-viewer, .u-line')) document.body.classList.add('hovering');
+        });
+
+        document.addEventListener('mouseout', (e) => {
+            if (e.target.closest('.hover-trigger, .drag-pill, .bw-btn, .close-viewer, .u-line')) document.body.classList.remove('hovering');
+        });
+
+        function toggleAccordion(clickedRow) {
+            const isActive = clickedRow.classList.contains('active');
+            document.querySelectorAll('.sem-row').forEach(row => row.classList.remove('active'));
+            if (!isActive) clickedRow.classList.add('active');
+        }
+
+        const canvas = document.getElementById('sand-canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        let particles = [];
+        let pMouse = { x: -1000, y: -1000, radius: 120 };
+
+        window.addEventListener('mousemove', (e) => { pMouse.x = e.clientX; pMouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { pMouse.x = -1000; pMouse.y = -1000; });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x + (Math.random() * 2 - 1);
+                this.y = y + (Math.random() * 2 - 1);
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.size = Math.random() * 1.5 + 1; 
+                this.density = (Math.random() * 30) + 10;
+                this.vx = 0; this.vy = 0;
+                this.color = `rgba(255, 255, 255, ${Math.random() * 0.2 + 0.8})`;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+            update() {
+                let dx = pMouse.x - this.x;
+                let dy = pMouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < pMouse.radius) {
+                    let forceDirectionX = dx / distance;
+                    let forceDirectionY = dy / distance;
+                    let force = (pMouse.radius - distance) / pMouse.radius;
+                    this.vx -= forceDirectionX * force * this.density * 1.5;
+                    this.vy -= forceDirectionY * force * this.density * 1.5;
+                } else {
+                    this.vx += (this.baseX - this.x) * 0.08;
+                    this.vy += (this.baseY - this.y) * 0.08;
+                }
+
+                this.vx *= 0.75;
+                this.vy *= 0.75;
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            ctx.fillStyle = 'white';
+            ctx.font = '900 min(10vw, 130px) "Manrope", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            
+            ctx.fillText('PREVIOUS YEAR', canvas.width / 2, canvas.height / 2 - 70);
+            ctx.fillText('QUESTION PAPERS', canvas.width / 2, canvas.height / 2 + 70);
+
+            const textData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let y = 0; y < textData.height; y += 2) {
+                for (let x = 0; x < textData.width; x += 2) {
+                    if (textData.data[(y * 4 * textData.width) + (x * 4) + 3] > 128) {
+                        particles.push(new Particle(x, y));
+                    }
+                }
+            }
+        }
+
+        function animateCanvas() {
+            // Only calculate particles if Home section is visible to save GPU 
+            if (currentY < yOffsets[0] + heights[0]) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+
+        initParticles();
+        animateCanvas();
+        window.addEventListener('resize', initParticles);
+
+        let activePill = null;
+        let isDragging = false;
+        let startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+        const DRAG_THRESHOLD = 12;
+
+        document.querySelectorAll('.drag-pill').forEach(pill => {
+            pill.addEventListener('mousedown', (e) => {
+                isDragging = false;
+                activePill = pill;
+                document.querySelectorAll('.drag-pill').forEach(p => p.style.zIndex = 10);
+                activePill.style.zIndex = 100;
+                
+                const rect = activePill.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                startX = e.clientX;
+                startY = e.clientY;
+            });
+
+            pill.addEventListener('mouseup', (e) => {
+                if (!activePill) return;
+
+                if (!isDragging) {
+                    const type = activePill.getAttribute('data-type');
+                    if (type === 'sem') {
+                        smoothJumpTo('view-directory', activePill.getAttribute('data-target'));
+                    } else if (type === 'paper') {
+                        openViewer(activePill.getAttribute('data-title'), activePill.getAttribute('data-code'));
+                    }
+                }
+                
+                activePill = null;
+                isDragging = false;
+            });
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!activePill) return;
+            e.preventDefault();
+
+            if (Math.abs(e.clientX - startX) > DRAG_THRESHOLD || Math.abs(e.clientY - startY) > DRAG_THRESHOLD) {
+                isDragging = true;
+            }
+            
+            if (isDragging) {
+                activePill.style.left = `${e.clientX - offsetX}px`;
+                activePill.style.top = `${e.clientY - offsetY}px`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => { 
+            activePill = null; 
+            isDragging = false; 
+        });
+
+            function downloadRealPaper(title,code) {
+
+    if (title === "Physics") {
+        const a = document.createElement('a');
+        a.href = "pdfs/phy_22-23.pdf"; // second PDF
+        a.download = "Physics_22-23.pdf";
+        a.click();
+        return;
+    }
+
+            const textContent = `===================================================
+B.TECH FINAL EXAM 2026 - PREVIOUS YEAR QUESTION
+===================================================
+SUBJECT: ${title}
+CODE: [ ${code} ]
+BRANCH: COMPUTER ENGINEERING
+TIME: 3 Hours
+MAX MARKS: 100
+
+---------------------------------------------------
+SECTION A (Short Answers)
+---------------------------------------------------
+Q1. Define the fundamental principles of ${title}. (10M)
+Q2. Explain the core algorithmic complexity associated with this domain. (15M)
+Q3. Differentiate between static and dynamic approaches. (10M)
+
+---------------------------------------------------
+SECTION B (Elaborate)
+---------------------------------------------------
+Q4. Draw and label the comprehensive architecture diagram. (20M)
+Q5. Provide a mathematical derivation or programmatic implementation for a standard problem. (15M)
+
+---------------------------------------------------
+SECTION C (Application)
+---------------------------------------------------
+Q6. Explain a real-world use case implementing ${title} methodologies. (20M)
+Q7. Describe potential optimizations and edge cases. (10M)
+
+===================================================
+END OF PAPER. BEST OF LUCK.
+===================================================`;
+
+            const blob = new Blob([textContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PYQ_2026_${title.replace(/\s+/g, '_')}.txt`; 
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        const viewerModal = document.getElementById('viewer-modal');
+        let zStackCounter = 10;
+
+        function openViewer(title, code) {
+            if (title === "Physics") {
+            window.open("pdfs/phy_24-25.pdf", "_blank");
+            return;
+            }
+            document.getElementById('fake-pdf-p1').innerHTML = `
+                <div class="fake-pdf-header">B.TECH FINAL EXAM 2026</div>
+                <div class="fake-pdf-meta">SUBJECT: <b>${title}</b><br>CODE: <b>[ ${code} ]</b><br>TIME: 3 Hours<br>MARKS: 100</div>`;
+            document.getElementById('fake-pdf-p2').innerHTML = `<b>SECTION A</b><br><br>Q1. Explain the fundamental principles of ${title}. (10M)<br><br>Q2. Outline the core algorithm and state its complexity. (15M)<br><br>Q3. Compare this approach with traditional methods. (10M)`;
+            document.getElementById('fake-pdf-p3').innerHTML = `<b>SECTION B</b><br><br>Q4. Draw and label the comprehensive architecture diagram. (20M)<br><br>Q5. Derive the operational mathematical proof. (15M)`;
+            document.getElementById('fake-pdf-p4').innerHTML = `<b>SECTION C</b><br><br>Q6. Provide a practical implementation of the concept in a real-world scenario. (20M)<br><br><br><center>-- END OF QUESTIONS --</center>`;
+            document.getElementById('fake-pdf-p5').innerHTML = `
+                <div class="fake-pdf-header" style="border-bottom:none;">ANSWER KEY / HINTS</div>
+                <div class="answer-key-box">
+                    <b>Hint Q1:</b> Ensure to mention the 3 core pillars.<br><br>
+                    <b>Hint Q2:</b> Time complexity is generally O(n log n).<br><br>
+                    <b>Hint Q4:</b> Diagram must include the feedback loop module.<br><br>
+                    <b>Hint Q6:</b> Use a modern cloud-based scenario for full marks.
+                </div>
+            `;
+            document.querySelectorAll('.page').forEach(p => { p.classList.remove('flipped'); p.style.zIndex = ''; });
+            document.getElementById('p1').style.zIndex = 3; document.getElementById('p2').style.zIndex = 2; document.getElementById('p3').style.zIndex = 1;
+            viewerModal.classList.add('open');
+        }
+
+        document.getElementById('close-viewer').addEventListener('click', () => { viewerModal.classList.remove('open'); });
+
+        function flipPage(clickedPage) {
+            if (clickedPage.classList.contains('flipped')) {
+                clickedPage.classList.remove('flipped');
+                clickedPage.style.zIndex = zStackCounter++;
+            } else {
+                clickedPage.classList.add('flipped');
+                clickedPage.style.zIndex = zStackCounter++;
+            }
+        }
+    </script>
+</body>
+</html>
